@@ -52,6 +52,9 @@ if "user_profile" not in st.session_state:
 if "order_counter" not in st.session_state:
     st.session_state.order_counter = 2
 
+if "active_page" not in st.session_state:
+    st.session_state.active_page = "Beranda"
+
 # Daftar Harga
 HARGA_LAYANAN = {
     "Kiloan": {"harga": 8000, "satuan": "Kg", "estimasi": 120},
@@ -91,25 +94,48 @@ h1, h2, h3 {
 """, unsafe_allow_html=True)
 
 # =========================
+# SIDEBAR (MENU 2, 3, 4 + KEMBALI KE BERANDA)
+# =========================
+with st.sidebar:
+    st.title("Menu Smart Laundry")
+    st.caption(f"Pelanggan: **{st.session_state.user_profile['nama']}**")
+    st.divider()
+
+    if st.button("Beranda", use_container_width=True):
+        st.session_state.active_page = "Beranda"
+        st.rerun()
+
+    sidebar_menu = st.radio(
+        "Fitur Lainnya",
+        ["Lacak", "Riwayat", "Akun"],
+        index=["Lacak", "Riwayat", "Akun"].index(st.session_state.active_page)
+        if st.session_state.active_page in ["Lacak", "Riwayat", "Akun"] else 0
+    )
+
+    if sidebar_menu != st.session_state.active_page and st.session_state.active_page != "Beranda":
+        st.session_state.active_page = sidebar_menu
+        st.rerun()
+
+    st.divider()
+    st.write(f"**Pesanan Aktif:** {len(st.session_state.orders)}")
+    st.write(f"**Total Riwayat:** {len(st.session_state.history)}")
+
+# Sinkronkan pilihan sidebar saat pertama kali pindah dari Beranda
+if st.session_state.active_page == "Beranda" and st.sidebar.button("Buka Menu Terpilih di Sidebar", key="sync_sidebar", use_container_width=True):
+    st.session_state.active_page = sidebar_menu
+    st.rerun()
+
+menu = st.session_state.active_page
+
+# =========================
 # HEADER
 # =========================
 st.title("Smart Laundry")
 st.write(f"Halo, **{st.session_state.user_profile['nama']}**! Selamat datang kembali")
-
-# =========================
-# MENU NAVIGASI
-# =========================
-menu = st.radio(
-    "Navigasi",
-    ["Beranda", "Lacak", "Riwayat", "Akun"],
-    horizontal=True,
-    label_visibility="collapsed"
-)
-
 st.divider()
 
 # =========================
-# 1. BERANDA
+# 1. BERANDA (HALAMAN UTAMA)
 # =========================
 if menu == "Beranda":
     st.subheader("Layanan Kami")
@@ -186,7 +212,7 @@ if menu == "Beranda":
             st.progress(progress_val)
 
 # =========================
-# 2. LACAK
+# 2. LACAK (SIDEBAR)
 # =========================
 elif menu == "Lacak":
     st.subheader("Lacak Pesanan Aktif")
@@ -230,7 +256,7 @@ elif menu == "Lacak":
                         st.rerun()
 
 # =========================
-# 3. RIWAYAT
+# 3. RIWAYAT (SIDEBAR)
 # =========================
 elif menu == "Riwayat":
     st.subheader("Riwayat Pesanan Selesai")
@@ -281,7 +307,7 @@ elif menu == "Riwayat":
                     """.replace(",", "."), unsafe_allow_html=True)
 
 # =========================
-# 4. AKUN
+# 4. AKUN (SIDEBAR)
 # =========================
 elif menu == "Akun":
     st.subheader("Profil & Preferensi")
@@ -300,7 +326,6 @@ elif menu == "Akun":
                 "catatan_default": catatan_def
             }
             st.success("Profil berhasil diperbarui!")
-            # st.rerun()  <-- dihapus/dikomentari agar pesan sukses tetap tampil
 
     st.divider()
     st.subheader("Bantuan Pelanggan")
